@@ -14,10 +14,14 @@ section,main,dialog{border:1px solid #edb7c5;background:#ffffff99;border-radius:
 #moods{display:flex;margin:10px 0;gap:2px}#moods button{flex:1;font-size:.7em;padding:5px 0;border:none}#moods span{display:block;font-size:2em}textarea{display:block;width:100%;border:1px solid #ecc2ca;border-radius:10px;padding:6px;line-height:28px;background:repeating-linear-gradient(transparent 0 27px,#edc1cf 28px) 0 5px}input{width:23px;height:23px;vertical-align:middle;accent-color:#d33676}dialog{background:#fff4fa;max-width:min(420px,92vw);margin:auto;text-align:center;line-height:1.55}dialog::backdrop{background:#4f183872}dialog i{width:135px}dialog button{margin-top:16px}
 @media(max-width:1050px){body{grid-template-columns:24fr 51fr 25fr}header{grid-column:2/4}nav{grid-row:1/2;display:flex;align-items:center}nav i{width:55%}nav button,nav i:last-child{display:none}.gift{margin:0;font-size:11px}.gift b{font-size:2em}nav button:last-of-type{display:block;position:absolute;top:13vw;width:22%;font-size:12px}#calendar{margin-top:28px}.row i{max-width:12vw}}
 @media(max-width:760px){body{display:flex;flex-direction:column;align-items:stretch;padding:9px;gap:8px}header{order:-1;height:auto}header .note{display:none}h1{width:44%;font-size:4vw}h1 strong{font-size:8vw}header i{width:56%}nav{display:grid;grid-template-columns:28% 36% 36%}nav i{width:100%}.gift{margin-right:10px}nav button:last-of-type{position:static;width:100%}#calendar{margin:0;display:flex;flex-direction:column-reverse}section{margin-bottom:8px}#grid{grid-template-columns:repeat(7,1fr)}#grid button{aspect-ratio:auto;min-height:36px}#calendar article{padding:5px 12px}.row i{max-width:32vw}.row.four{display:grid;grid-template-columns:1fr 1fr;row-gap:12px}main{padding:7px;margin:0}.facts span{padding:6px}.note{transform:rotate(-1deg)}}
-</style>
+#progress button{width:100%;min-height:44px;margin-top:7px}#backup{background:#a31956;color:white}#feedback{font-size:.88em;margin:7px 0}</style>
 <nav><i></i><div class="gift">Un regalo para<b>Mari ♥</b></div><button onclick="scrollTo(0,0)">🏠　Inicio</button><button onclick="go('calendar')">🗓️　Calendario</button><button onclick="go('progress')">📊　Mis avances</button><button onclick="go('tip')">♡　Consejos</button><button onclick="document.querySelector('dialog').showModal()">💌 Mi carta sorpresa</button><i style="background-position:100% 33.333%"></i></nav>
 <header><h1><strong>31 días</strong>Conectando con<br>mi cuerpo</h1><i></i><div class="note">✨ Más movimiento<br>✓ Más energía<br>✓ Más fuerza<br>✓ Más bienestar<br>Para mí 💗</div></header>
-<div id="calendar"><section><h3>🗓️ Calendario de 31 días</h3><div id="grid"></div></section><section id="progress"><h3>🌱 Mi progreso</h3><article><p id="count"></p><progress max="31" aria-label="Días completados"></progress><small id="award" aria-live="polite"></small></article></section></div>
+<div id="calendar"><section><h3>🗓️ Calendario de 31 días</h3><div id="grid"></div></section><section id="progress"><h3>🌱 Mi progreso</h3><article><p id="count"></p><progress max="31" aria-label="Días completados"></progress><small id="award" aria-live="polite"></small>
+<button id="backup">↓ Guardar mi progreso</button>
+<button id="restore">Recuperar copia</button>
+<input type="file" id="file" hidden accept=".json,application/json">
+<small id="feedback" role="status">La copia incluye tus notas y emociones. Guárdala en un lugar privado.</small></article></section></div>
 <main id="routine"><div class="day"><button id="prev" aria-label="Día anterior">❮</button><b id="day" aria-live="polite"></b><button id="next" aria-label="Día siguiente">❯</button></div>
 <h2 id="title"></h2><p id="intro"></p>
 <button id="mode" style="margin-top:8px"></button><small>Descansa entre series y detente si sientes dolor o mareo.</small><div class="facts"><span>🕒 Duración<br>15–20 min</span><span>📶 Nivel<br>Principiante</span><span>💧 Silla firme y botella<br>de agua opcional</span></div><div id="moves"></div></main>
@@ -25,7 +29,7 @@ section,main,dialog{border:1px solid #edb7c5;background:#ffffff99;border-radius:
 <section><h3>⭐ Mi pequeño logro</h3><article><label><input type="checkbox"> <span id="achievement"></span> 💗</label></article></section><div class="note" id="tip"><b>💡 Tip de hoy</b><span id="advice"></span></div></aside>
 <dialog><i style="background-position:100% 100%"></i><h2>Querida Mari</h2>Te regalo estos 31 días para que tengas un ratito para ti. Celebra cada movimiento, cada pausa y cada vez que vuelvas a empezar. Me encanta verte cuidarte. 💗<br><button onclick="this.parentNode.close()">Guardar en el corazón</button></dialog>
 <script>
-const $=s=>document.querySelector(s), go=id=>$('#'+id).scrollIntoView({block:'center'}), notes=$('textarea'),check=$('input')
+const $=s=>document.querySelector(s), go=id=>$('#'+id).scrollIntoView({block:'center'}), notes=$('textarea'),check=$('input[type=checkbox]')
 let d=1,data={}
 try{data=JSON.parse(localStorage.mari31||'{}');d=data.day||1}catch{}
 function save(){try{data.day=d;localStorage.mari31=JSON.stringify(data)}catch{$('#warning').textContent='Este navegador no permite guardar los cambios.'}}
@@ -105,4 +109,43 @@ $('#prev').onclick=()=>select(d-1);$('#next').onclick=()=>select(d+1)
 notes.oninput=()=>{data[d].notes=notes.value;save()}
 check.onchange=()=>{data[d].done=check.checked;save();render()}
 render()
+const file=$('#file'), feedback=$('#feedback')
+$('#backup').onclick=()=>{
+ save()
+ const a=document.createElement('a')
+ const url=URL.createObjectURL(new Blob([JSON.stringify({app:'mari31',version:1,data})],{type:'application/json'}))
+ a.href=url
+ a.download='Mari-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.json'
+ document.body.append(a)
+ a.click()
+ a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+ feedback.textContent='Busca la copia .json en Descargas o elige Guardar en Archivos.'
+}
+$('#restore').onclick=()=>file.click()
+file.onchange=async()=>{
+ const copy=file.files[0]
+ if(!copy)return
+ file.value=''
+ try{
+  const {app,version,data:x}=JSON.parse(await copy.text())
+  const validDay=n=>Number.isInteger(n)&&n>=1&&n<=31
+  if(app!=='mari31'||version!==1||!validDay(x.day)||!x[x.day])throw Error()
+  let total=0
+  for(const [key,row] of Object.entries(x)){
+   if(key==='day')continue
+   if(!validDay(+key)||String(+key)!==key||!row||typeof row!=='object'||Array.isArray(row))throw Error()
+   for(const [k,v] of Object.entries(row)){
+    if(!((k==='notes'&&typeof v==='string')||(k==='mood'&&[0,1,2,3].includes(v))||(['done','easy'].includes(k)&&typeof v==='boolean')))throw Error()
+   }
+   if(row.done)total++
+  }
+  if(!confirm('La copia tiene '+total+' de 31 días completados. ¿Reemplazar el progreso y las notas actuales por esta copia?'))return
+  try{localStorage.mari31=JSON.stringify(x)}catch{feedback.textContent='No se pudo guardar en este navegador. Se conserva el progreso anterior.';return}
+  data=x
+  d=x.day
+  render()
+  feedback.textContent='¡Copia recuperada! Estás en el día '+d+'.'
+ }catch{feedback.textContent='Copia no válida. Elige un archivo .json guardado desde este reto.'}
+}
 </script></html>
